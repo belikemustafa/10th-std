@@ -2,61 +2,104 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Class X Maths Studio — Visual Formulas, Theorems, Board Marks &amp; Basics</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body data-theme="light">
   <canvas id="confettiCanvas"></canvas>
 
-  <!-- TOP HEADER -->
-  <header class="top-header">
+  <!-- SLIM STICKY TOP HEADER -->
+  <header class="top-header" id="topHeader">
     <div class="header-inner">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
             <path d="M4 7h16" />
             <path d="M9 7v11" />
             <path d="M15 7v8a3 3 0 0 0 3 3h1" />
           </svg>
         </div>
-        <div>
-          <h1>Class X Maths Studio</h1>
-          <p>Visual Formulas · Theorems &amp; Board Marks · Drawings · Basics Lab</p>
+        <div class="brand-text">
+          <h1>Class X Maths</h1>
+          <p>Formulas · Theorems · Drawings · Basics</p>
         </div>
       </div>
 
-      <nav class="nav-pills" role="navigation">
+      <!-- DESKTOP NAV PILLS (Hidden on phone; replaced by smooth bottom tab bar) -->
+      <nav class="nav-pills desktop-nav" role="navigation" aria-label="Main Navigation">
         <button class="nav-btn active" data-view="chapters">14 Chapters</button>
         <button class="nav-btn" data-view="tables">Tables</button>
         <button class="nav-btn" data-view="basics">Basics Lab</button>
         <button class="nav-btn" data-view="quizhub">MCQ Arena</button>
       </nav>
 
+      <!-- COMPACT ACTION BUTTONS -->
       <div class="tools-bar">
-        <button class="btn btn-amber" id="openCalcBtn" title="Open Simple Calculator">Calculator</button>
-        <select id="themeSelect" class="theme-select" aria-label="Choose Theme">
-          <option value="light">Light Paper</option>
-          <option value="black">Pitch Black</option>
-          <option value="grey">Studio Grey</option>
-          <option value="sepia">Warm Sepia</option>
-          <option value="chalk">Chalkboard</option>
-        </select>
-        <span class="stat-pill" id="xpBadge">0 XP</span>
+        <button class="btn btn-amber btn-compact" id="openCalcBtn" title="Open Simple Calculator" aria-label="Open Calculator">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="2" width="16" height="20" rx="2"/>
+            <line x1="8" y1="6" x2="16" y2="6"/>
+            <line x1="8" y1="11" x2="8.01" y2="11"/><line x1="12" y1="11" x2="12.01" y2="11"/><line x1="16" y1="11" x2="16.01" y2="11"/>
+            <line x1="8" y1="15" x2="8.01" y2="15"/><line x1="12" y1="15" x2="12.01" y2="15"/><line x1="16" y1="15" x2="16.01" y2="15"/>
+            <line x1="8" y1="19" x2="12" y2="19"/><line x1="16" y1="19" x2="16.01" y2="19"/>
+          </svg>
+          <span class="hide-xs">Calc</span>
+        </button>
+
+        <button class="btn btn-compact drawer-toggle-btn" id="toggleMenuDrawer" aria-expanded="false" aria-controls="headerDrawer">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span>Tools</span>
+          <svg class="chevron-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
       </div>
     </div>
 
-    <!-- COLOR KEY FOR SIGNS, BRACKET DEPTH & EQUALS HIGHLIGHT -->
-    <div class="legend-bar">
-      <div class="legend-inner">
-        <span class="legend-label">Color Key</span>
-        <span class="legend-chip"><span class="m-plus">+</span> Plus</span>
-        <span class="legend-chip"><span class="m-minus">−</span> Minus</span>
-        <span class="legend-chip"><span class="m-mul">×</span> Mul</span>
-        <span class="legend-chip"><span class="m-div">÷ /</span> Div</span>
-        <span class="legend-chip"><span class="m-eq-pill" style="margin:0; padding:0 5px;">=</span> LHS | RHS</span>
-        <span class="legend-chip"><span class="m-brk m-square brk-depth-0">[</span><span class="m-brk m-curly brk-depth-1">{</span><span class="m-brk m-round brk-depth-2">( )</span><span class="m-brk m-curly brk-depth-1">}</span><span class="m-brk m-square brk-depth-0">]</span> Outer Bold → Inner Light</span>
+    <!-- COLLAPSIBLE SECONDARY MENU (Themes, XP, Color Key — tucked cleanly away!) -->
+    <div class="collapsible-panel" id="headerDrawer" aria-hidden="true">
+      <div class="collapsible-inner">
+        <div class="drawer-content">
+          <div class="drawer-row">
+            <div class="drawer-group">
+              <span class="drawer-label">Theme</span>
+              <select id="themeSelect" class="theme-select" aria-label="Choose Theme">
+                <option value="light">Light Paper</option>
+                <option value="black">Pitch Black</option>
+                <option value="grey">Studio Grey</option>
+                <option value="sepia">Warm Sepia</option>
+                <option value="chalk">Chalkboard</option>
+              </select>
+            </div>
+
+            <div class="drawer-group">
+              <span class="drawer-label">Progress</span>
+              <span class="stat-pill" id="xpBadge">0 XP</span>
+            </div>
+          </div>
+
+          <div class="drawer-divider"></div>
+
+          <div class="legend-inner">
+            <span class="legend-label">Color Key</span>
+            <span class="legend-chip"><span class="m-plus">+</span> Plus</span>
+            <span class="legend-chip"><span class="m-minus">−</span> Minus</span>
+            <span class="legend-chip"><span class="m-mul">×</span> Mul</span>
+            <span class="legend-chip"><span class="m-div">÷ /</span> Div</span>
+            <span class="legend-chip"><span class="m-eq-pill" style="margin:0; padding:0 5px;">=</span> LHS | RHS</span>
+            <span class="legend-chip"><span class="m-brk m-square brk-depth-0">[</span><span class="m-brk m-curly brk-depth-1">{</span><span class="m-brk m-round brk-depth-2">( )</span><span class="m-brk m-curly brk-depth-1">}</span><span class="m-brk m-square brk-depth-0">]</span> Outer Bold → Inner Light</span>
+          </div>
+        </div>
       </div>
+    </div>
+
+    <!-- ANIMATED SCROLL PROGRESS BAR -->
+    <div class="scroll-progress-track" aria-hidden="true">
+      <div class="scroll-progress-bar" id="scrollProgressBar"></div>
     </div>
   </header>
 
@@ -66,39 +109,54 @@
     <!-- VIEW 1: ALL 14 CHAPTERS -->
     <section id="view-chapters" class="view-section active">
       <div class="mobile-chapter-picker">
-        <label for="mobileChapterSelect" style="display:block; font-size:12px; font-weight:800; color:var(--ink-soft); margin-bottom:5px;">Select Chapter:</label>
-        <select id="mobileChapterSelect" class="theme-select" style="width:100%; padding:10px 12px; font-size:14px;"></select>
+        <label for="mobileChapterSelect" class="picker-label">Chapter</label>
+        <select id="mobileChapterSelect" class="theme-select picker-select"></select>
       </div>
       <div class="chapter-shell">
         <aside class="card chapter-sidebar" id="chapterSidebar"></aside>
-        <div class="card" id="chapterDetail"></div>
+        <div class="card chapter-main-card" id="chapterDetail"></div>
       </div>
     </section>
 
     <!-- VIEW 2: MULTIPLICATION TABLES (1-12, 1-20, 1-25, 1-30 & CUSTOM) -->
     <section id="view-tables" class="view-section">
       <div class="card" style="margin-bottom: 16px;">
-        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px;">
+        <div class="section-head-row">
           <div>
-            <h2 style="margin:0 0 4px; font-size:21px; font-weight:800;">Multiplication Tables Explorer</h2>
-            <p style="margin:0; font-size:13px; color:var(--ink-soft);">Start with 1–12 or expand up to 30 (or any custom number up to 100)!</p>
+            <h2 class="section-title">Multiplication Tables</h2>
+            <p class="section-sub">Tables 1–12 by default. Tap "More Tables" to expand up to 30 or any custom number.</p>
           </div>
-          <div class="sub-tabs" style="margin:0;">
-            <button class="sub-tab active" data-tablemode="cards">Table Cards</button>
-            <button class="sub-tab" data-tablemode="matrix">Interactive Grid</button>
-            <button class="sub-tab" data-tablemode="practice">Speed Practice</button>
-          </div>
+          <button class="btn btn-compact drawer-toggle-btn" id="toggleTablesOptions" aria-expanded="false" aria-controls="tablesOptionsDrawer">
+            <span>More Tables</span>
+            <svg class="chevron-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
         </div>
-        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding-top:10px; border-top:1.5px solid var(--border);">
-          <span style="font-size:12px; font-weight:800; color:var(--ink-soft);">Show Tables:</span>
-          <button class="btn btn-sky table-range-btn" data-max="12">1 to 12</button>
-          <button class="btn table-range-btn" data-max="20">1 to 20</button>
-          <button class="btn table-range-btn" data-max="25">1 to 25</button>
-          <button class="btn table-range-btn" data-max="30">1 to 30</button>
-          <div style="display:flex; align-items:center; gap:6px; margin-left:auto;">
-            <label for="customTableNum" style="font-size:12px; font-weight:700; color:var(--ink-soft);">Single Table:</label>
-            <input id="customTableNum" type="number" class="num-input" style="width:74px; padding:6px;" min="1" max="100" placeholder="e.g. 17" />
-            <button class="btn btn-green" id="showSingleTableBtn" style="padding:7px 11px;">Go</button>
+
+        <div class="sub-tabs" style="margin:12px 0 0;">
+          <button class="sub-tab active" data-tablemode="cards">Table Cards</button>
+          <button class="sub-tab" data-tablemode="matrix">Interactive Grid</button>
+          <button class="sub-tab" data-tablemode="practice">Speed Practice</button>
+        </div>
+
+        <!-- COLLAPSIBLE EXTRA TABLE RANGE & CUSTOM TABLE PICKER -->
+        <div class="collapsible-panel" id="tablesOptionsDrawer" aria-hidden="true">
+          <div class="collapsible-inner">
+            <div class="tables-options-box">
+              <div class="range-btn-group">
+                <span class="drawer-label">Range:</span>
+                <button class="btn btn-sky table-range-btn" data-max="12">1–12</button>
+                <button class="btn table-range-btn" data-max="20">1–20</button>
+                <button class="btn table-range-btn" data-max="25">1–25</button>
+                <button class="btn table-range-btn" data-max="30">1–30</button>
+              </div>
+              <div class="custom-table-group">
+                <label for="customTableNum" class="drawer-label">Single Table:</label>
+                <input id="customTableNum" type="number" class="num-input" style="width:76px; padding:7px;" min="1" max="100" placeholder="17" />
+                <button class="btn btn-green" id="showSingleTableBtn" style="padding:7px 13px;">Go</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -108,16 +166,16 @@
     <!-- VIEW 3: MATHS BASICS LAB (WITH VISUAL STEP-BY-STEP DRAWINGS!) -->
     <section id="view-basics" class="view-section">
       <div class="card" style="margin-bottom: 16px;">
-        <h2 style="margin:0 0 4px; font-size:21px; font-weight:800;">Maths Basics Interactive Drawing Lab</h2>
-        <p style="margin:0 0 12px; font-size:13px; color:var(--ink-soft);">Watch real notebook-style step-by-step drawings for Addition, Multiplication, Long Division, HCF &amp; LCM, BODMAS, and Fractions.</p>
-        <div class="sub-tabs" style="margin:0;" id="basicsTabs">
-          <button class="sub-tab active" data-basic="add">How to Add</button>
-          <button class="sub-tab" data-basic="multiply">How to Multiply</button>
-          <button class="sub-tab" data-basic="divide">How to Divide</button>
+        <h2 class="section-title">Basics Drawing Lab</h2>
+        <p class="section-sub">Notebook-style step-by-step drawings for Addition, Multiplication, Division, HCF &amp; LCM.</p>
+        <div class="sub-tabs" style="margin:12px 0 0;" id="basicsTabs">
+          <button class="sub-tab active" data-basic="add">Add</button>
+          <button class="sub-tab" data-basic="multiply">Multiply</button>
+          <button class="sub-tab" data-basic="divide">Divide</button>
           <button class="sub-tab" data-basic="hcflcm">HCF &amp; LCM</button>
-          <button class="sub-tab" data-basic="bodmas">BODMAS &amp; Signs</button>
+          <button class="sub-tab" data-basic="bodmas">BODMAS</button>
           <button class="sub-tab" data-basic="fractions">Fractions</button>
-          <button class="sub-tab" data-basic="cheat">Squares, Cubes &amp; Primes</button>
+          <button class="sub-tab" data-basic="cheat">Squares &amp; Primes</button>
         </div>
       </div>
       <div id="basicsContent"></div>
@@ -126,15 +184,15 @@
     <!-- VIEW 4: MCQ ARENA -->
     <section id="view-quizhub" class="view-section">
       <div class="card" style="margin-bottom: 16px;">
-        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+        <div class="section-head-row" style="margin-bottom:12px;">
           <div>
-            <h2 style="margin:0 0 4px; font-size:21px; font-weight:800;">Class X MCQ Practice Arena</h2>
-            <p style="margin:0; font-size:13px; color:var(--ink-soft);">70 board-style MCQs across all 14 chapters with highlighted single-line explanations.</p>
+            <h2 class="section-title">MCQ Practice Arena</h2>
+            <p class="section-sub">70 board-style MCQs with single-line explanations.</p>
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <select id="quizChapterFilter" class="theme-select"></select>
-            <button class="btn btn-sky" id="shuffleQuizBtn">Shuffle</button>
-          </div>
+          <button class="btn btn-sky btn-compact" id="shuffleQuizBtn">Shuffle</button>
+        </div>
+        <div style="margin-bottom:12px;">
+          <select id="quizChapterFilter" class="theme-select" style="width:100%;"></select>
         </div>
         <div class="progress-track"><div class="progress-fill" id="quizProgressFill" style="width: 0%;"></div></div>
         <div id="quizProgressLabel" style="font-size:12px; font-weight:700; color:var(--ink-soft); margin-top:6px;">0 answered</div>
@@ -144,12 +202,51 @@
 
   </main>
 
+  <!-- SMOOTH MOBILE BOTTOM NAVIGATION BAR (Phone Only) -->
+  <nav class="mobile-bottom-nav" role="navigation" aria-label="Mobile Navigation">
+    <button class="mob-nav-btn active" data-view="chapters">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+      </svg>
+      <span>Chapters</span>
+    </button>
+    <button class="mob-nav-btn" data-view="tables">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/>
+      </svg>
+      <span>Tables</span>
+    </button>
+    <button class="mob-nav-btn" data-view="basics">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+      </svg>
+      <span>Basics</span>
+    </button>
+    <button class="mob-nav-btn" data-view="quizhub">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+      <span>MCQs</span>
+    </button>
+  </nav>
+
+  <!-- ANIMATED FLOATING SCROLL-TO-TOP BUTTON WITH PROGRESS RING -->
+  <button class="scroll-top-btn" id="scrollTopBtn" aria-label="Scroll to top" title="Back to top">
+    <svg class="scroll-ring" viewBox="0 0 44 44">
+      <circle class="scroll-ring-bg" cx="22" cy="22" r="19"/>
+      <circle class="scroll-ring-fg" id="scrollRingFg" cx="22" cy="22" r="19"/>
+    </svg>
+    <svg class="scroll-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="18 15 12 9 6 15"/>
+    </svg>
+  </button>
+
   <!-- SIMPLE CALCULATOR MODAL -->
   <div class="calc-backdrop" id="calcBackdrop" role="dialog" aria-modal="true" aria-label="Simple Calculator">
     <div class="calc-modal">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <strong style="font-size:15px;">Simple Calculator</strong>
-        <button class="btn" id="closeCalcBtn" style="padding:4px 10px;">Close</button>
+        <button class="btn btn-compact" id="closeCalcBtn">Close</button>
       </div>
       <div class="calc-display">
         <div class="calc-expr" id="calcExpr">0</div>
