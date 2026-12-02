@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Class X Maths Wonderland — Interactive Animated Study Hub</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+  <div class="bg-blobs">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <!-- TOP NAVIGATION -->
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo">π</div>
+        <div>
+          <h1>Class X Maths Wonderland</h1>
+          <p>Animated Formulas • Theorems • Colorful Steps • MCQs • Maths Basics</p>
+        </div>
+      </div>
+
+      <nav class="nav-pills" role="navigation">
+        <button class="nav-btn active" data-view="chapters">📚 All 14 Chapters</button>
+        <button class="nav-btn" data-view="tables">🔢 Tables 1–12</button>
+        <button class="nav-btn" data-view="basics">🧠 Maths Basics Lab</button>
+        <button class="nav-btn" data-view="quizhub">🎯 Mega MCQ Arena</button>
+      </nav>
+
+      <div class="header-actions">
+        <div class="xp-badge" id="xpBadge">⭐ 0 XP</div>
+        <button class="btn-soft" id="themeToggle" title="Switch Light/Dark Theme">☀️ Light</button>
+      </div>
+    </div>
+
+    <!-- PERSISTENT COLOR LEGEND FOR SIGNS & BRACKETS -->
+    <div class="legend-bar">
+      <div class="legend-inner">
+        <span class="legend-title">Color Key:</span>
+        <span class="legend-chip"><span class="m-plus">+</span> Plus</span>
+        <span class="legend-chip"><span class="m-minus">−</span> Minus</span>
+        <span class="legend-chip"><span class="m-mul">×</span> Multiply</span>
+        <span class="legend-chip"><span class="m-div">÷ /</span> Divide</span>
+        <span class="legend-chip"><span class="m-eq">=</span> Equals</span>
+        <span class="legend-chip"><span class="m-round">( )</span> Round Brackets</span>
+        <span class="legend-chip"><span class="m-square">[ ]</span> Square Brackets</span>
+        <span class="legend-chip"><span class="m-curly">{ }</span> Curly Braces</span>
+        <span class="legend-chip"><span class="m-sym">√ π θ</span> Special</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-wrap">
+
+    <!-- VIEW 1: ALL 14 CHAPTERS -->
+    <section id="view-chapters" class="view-section active">
+      <div class="chapter-shell">
+        <aside class="card chapter-sidebar" id="chapterSidebar"></aside>
+        <div class="card" id="chapterDetail"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: TABLES 1 TO 12 -->
+    <section id="view-tables" class="view-section">
+      <div class="card" style="margin-bottom: 18px;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+          <div>
+            <h2 style="margin:0 0 4px;">🔢 Multiplication Tables (1 to 12)</h2>
+            <p style="margin:0; font-size:13px; color:var(--muted);">Color-coded, super easy to memorize! Switch between All Cards, Interactive 12×12 Grid, or Speed Practice.</p>
+          </div>
+          <div class="sub-tabs" style="margin:0;">
+            <button class="sub-tab active" data-tablemode="cards">🃏 All 12 Cards</button>
+            <button class="sub-tab" data-tablemode="matrix">🟩 12×12 Interactive Grid</button>
+            <button class="sub-tab" data-tablemode="practice">⚡ Quick Practice</button>
+          </div>
+        </div>
+      </div>
+      <div id="tablesContent"></div>
+    </section>
+
+    <!-- VIEW 3: MATHS BASICS LAB -->
+    <section id="view-basics" class="view-section">
+      <div class="card" style="margin-bottom: 18px;">
+        <h2 style="margin:0 0 4px;">🧠 Maths Basics Interactive Lab</h2>
+        <p style="margin:0 0 14px; font-size:13px; color:var(--muted);">Master the foundations with colorful, animated step-by-step walkthroughs!</p>
+        <div class="sub-tabs" style="margin:0;" id="basicsTabs">
+          <button class="sub-tab active" data-basic="multiply">✖️ How to Multiply</button>
+          <button class="sub-tab" data-basic="divide">➗ How to Divide</button>
+          <button class="sub-tab" data-basic="hcflcm">🌳 How to Find HCF &amp; LCM</button>
+          <button class="sub-tab" data-basic="bodmas">🎨 BODMAS &amp; Sign Rules</button>
+          <button class="sub-tab" data-basic="fractions">🍕 Fractions Made Easy</button>
+          <button class="sub-tab" data-basic="cheat">⚡ Squares, Cubes &amp; Primes</button>
+        </div>
+      </div>
+      <div id="basicsContent"></div>
+    </section>
+
+    <!-- VIEW 4: MEGA MCQ ARENA -->
+    <section id="view-quizhub" class="view-section">
+      <div class="card" style="margin-bottom: 18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+        <div>
+          <h2 style="margin:0 0 4px;">🎯 Mega MCQ Practice Arena</h2>
+          <p style="margin:0; font-size:13px; color:var(--muted);">Test yourself across all 14 Class X chapters! Every answer includes colorful step-by-step solutions and +10 XP.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <select id="quizChapterFilter" class="btn-soft" style="padding:9px 12px;"></select>
+          <button class="btn-primary" id="shuffleQuizBtn">🔀 Shuffle Questions</button>
+        </div>
+      </div>
+      <div id="quizArenaContent"></div>
+    </section>
+
+  </main>
+
+  <script src="data/chapters.js"></script>
+  <script src="data/basics.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
