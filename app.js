@@ -177,15 +177,113 @@
     updateXpUI();
   }
 
-  // ==================== NAVIGATION ====================
-  document.querySelectorAll('.nav-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      const view = btn.dataset.view;
-      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
-      document.getElementById(`view-${view}`).classList.add('active');
+  // ==================== SMOOTH COLLAPSIBLE DRAWERS ====================
+  function setupCollapsibleDrawer(btnId, panelId) {
+    const btn = document.getElementById(btnId);
+    const panel = document.getElementById(panelId);
+    if (!btn || !panel) return null;
+
+    const setOpen = (isOpen) => {
+      panel.classList.toggle('open', isOpen);
+      panel.setAttribute('aria-hidden', String(!isOpen));
+      btn.setAttribute('aria-expanded', String(isOpen));
+    };
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setOpen(!panel.classList.contains('open'));
     });
+
+    return { setOpen, isOpen: () => panel.classList.contains('open'), panel, btn };
+  }
+
+  const headerDrawerCtrl = setupCollapsibleDrawer('toggleMenuDrawer', 'headerDrawer');
+  setupCollapsibleDrawer('toggleTablesOptions', 'tablesOptionsDrawer');
+
+  document.addEventListener('click', (e) => {
+    if (headerDrawerCtrl && headerDrawerCtrl.isOpen()) {
+      if (!headerDrawerCtrl.panel.contains(e.target) && !headerDrawerCtrl.btn.contains(e.target)) {
+        headerDrawerCtrl.setOpen(false);
+      }
+    }
+  });
+
+  // ==================== ANIMATED SCROLL BAR & SMOOTH REVEAL ====================
+  const scrollBarEl = document.getElementById('scrollProgressBar');
+  const scrollTopBtn = document.getElementById('scrollTopBtn');
+  const scrollRingFg = document.getElementById('scrollRingFg');
+  const RING_CIRCUMFERENCE = 119.38;
+  let scrollTicking = false;
+  let scrollIdleTimer = null;
+
+  function updateScrollEffects() {
+    const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+    const docHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const ratio = Math.min(1, Math.max(0, scrollTop / docHeight));
+
+    if (scrollBarEl) scrollBarEl.style.width = `${(ratio * 100).toFixed(2)}%`;
+    if (scrollRingFg) scrollRingFg.style.strokeDashoffset = (RING_CIRCUMFERENCE * (1 - ratio)).toFixed(2);
+    if (scrollTopBtn) scrollTopBtn.classList.toggle('visible', scrollTop > 220);
+
+    scrollTicking = false;
+  }
+
+  window.addEventListener('scroll', () => {
+    document.body.classList.add('is-scrolling');
+    clearTimeout(scrollIdleTimer);
+    scrollIdleTimer = setTimeout(() => document.body.classList.remove('is-scrolling'), 350);
+    if (!scrollTicking) {
+      scrollTicking = true;
+      requestAnimationFrame(updateScrollEffects);
+    }
+  }, { passive: true });
+
+  if (scrollTopBtn) {
+    scrollTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  let revealObserver = null;
+  if ('IntersectionObserver' in window) {
+    revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -24px 0px', threshold: 0.04 });
+  }
+
+  function observeRevealCards(root) {
+    if (!root) return;
+    const cards = root.querySelectorAll('.formula-card, .theorem-card, .problem-card, .mcq-card, .table-card');
+    cards.forEach((el, idx) => {
+      if (!revealObserver || idx < 2) {
+        el.classList.add('reveal-card', 'in-view');
+      } else {
+        el.classList.add('reveal-card');
+        revealObserver.observe(el);
+      }
+    });
+  }
+
+  // ==================== NAVIGATION (DESKTOP + MOBILE BOTTOM BAR) ====================
+  function switchView(view) {
+    document.querySelectorAll('.nav-btn, .mob-nav-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.view === view);
+    });
+    document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+    const target = document.getElementById(`view-${view}`);
+    if (target) target.classList.add('active');
+    if (headerDrawerCtrl) headerDrawerCtrl.setOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(updateScrollEffects, 60);
+  }
+
+  document.querySelectorAll('.nav-btn, .mob-nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchView(btn.dataset.view));
   });
 
   // ==================== SIMPLE CALCULATOR ====================
@@ -874,28 +972,43 @@
       tabBody = ch.mcqs.map((m, idx) => renderMcqCard(m, `ch${ch.id}-q${idx}`, idx + 1)).join('');
     }
 
+    const openVizDefault = window.innerWidth > 768;
+
     container.innerHTML = `
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:16px; padding-bottom:14px; border-bottom:2px solid var(--border);">
-        <div>
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:14px; padding-bottom:14px; border-bottom:2px solid var(--border);">
+        <div style="min-width:0; flex:1;">
           <span class="tag-pill" style="margin-bottom:6px;">Part ${ch.part} · Chapter ${ch.id}</span>
-          <h2 style="margin:4px 0; font-size:23px; font-weight:800;">${ch.title}</h2>
-          <p style="margin:0; font-size:13.5px; color:var(--ink-soft);">${ch.subtitle}</p>
+          <h2 style="margin:4px 0; font-size:22px; font-weight:800;">${ch.title}</h2>
+          <p style="margin:0; font-size:13.5px; color:var(--ink-soft); line-height:1.5;">${ch.subtitle}</p>
+        </div>
+        <button class="btn btn-compact drawer-toggle-btn" id="toggleChapterViz" aria-expanded="${openVizDefault}" aria-controls="chapterVizPanel">
+          <span>Visual Lab</span>
+          <svg class="chevron-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="collapsible-panel ${openVizDefault ? 'open' : ''}" id="chapterVizPanel" aria-hidden="${!openVizDefault}">
+        <div class="collapsible-inner">
+          <div class="viz-box" id="chapterVizBox" style="margin-top:0;"></div>
         </div>
       </div>
 
-      <div class="viz-box" id="chapterVizBox"></div>
-
       <div class="sub-tabs" id="chapterSubTabs">
         <button class="sub-tab ${activeChapterTab === 'formulas' ? 'active' : ''}" data-ctab="formulas">Formulas (${ch.formulas.length})</button>
-        <button class="sub-tab ${activeChapterTab === 'theorems' ? 'active' : ''}" data-ctab="theorems">Theorems &amp; Marks (${ch.theorems.length})</button>
-        <button class="sub-tab ${activeChapterTab === 'solved' ? 'active' : ''}" data-ctab="solved">Textbook Steps (${ch.solved.length})</button>
-        <button class="sub-tab ${activeChapterTab === 'mcqs' ? 'active' : ''}" data-ctab="mcqs">Chapter MCQs (${ch.mcqs.length})</button>
+        <button class="sub-tab ${activeChapterTab === 'theorems' ? 'active' : ''}" data-ctab="theorems">Theorems (${ch.theorems.length})</button>
+        <button class="sub-tab ${activeChapterTab === 'solved' ? 'active' : ''}" data-ctab="solved">Steps (${ch.solved.length})</button>
+        <button class="sub-tab ${activeChapterTab === 'mcqs' ? 'active' : ''}" data-ctab="mcqs">MCQs (${ch.mcqs.length})</button>
       </div>
 
-      <div>${tabBody}</div>
+      <div id="chapterTabBody">${tabBody}</div>
     `;
 
     mountChapterVisual(ch, document.getElementById('chapterVizBox'));
+    setupCollapsibleDrawer('toggleChapterViz', 'chapterVizPanel');
+    observeRevealCards(document.getElementById('chapterTabBody'));
+    updateScrollEffects();
 
     container.querySelectorAll('#chapterSubTabs .sub-tab').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1059,6 +1172,7 @@
       }
       html += '</div>';
       host.innerHTML = html;
+      observeRevealCards(host);
     } else if (activeTableMode === 'matrix') {
       const rowsLimit = singleTable !== null ? singleTable : tableMax;
       const startRow = singleTable !== null ? singleTable : 1;
@@ -1433,6 +1547,8 @@
     const host = document.getElementById('quizArenaContent');
     host.innerHTML = pool.map((m, i) => renderMcqCard(m, m.uid, i + 1, m.chLabel)).join('');
     wireMcqHandlers(host, true);
+    observeRevealCards(host);
+    updateScrollEffects();
   }
 
   // ==================== INIT ====================
@@ -1443,4 +1559,5 @@
   renderTablesView();
   renderBasicsView();
   initQuizArena();
+  updateScrollEffects();
 })();
