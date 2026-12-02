@@ -3,59 +3,72 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Class X Maths Wonderland — Interactive Animated Study Hub</title>
+  <title>Class X Maths Studio — Interactive Textbook, Theorems &amp; Board Marks Guide</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <canvas id="confettiCanvas"></canvas>
-  <div class="bg-blobs">
-    <div class="blob blob-1"></div>
-    <div class="blob blob-2"></div>
-    <div class="blob blob-3"></div>
-  </div>
 
-  <!-- TOP NAVIGATION -->
+  <!-- TOP HEADER -->
   <header class="top-header">
     <div class="header-inner">
       <div class="brand">
-        <div class="brand-logo">π</div>
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7h16" />
+            <path d="M9 7v11" />
+            <path d="M15 7v8a3 3 0 0 0 3 3h1" />
+          </svg>
+        </div>
         <div>
-          <h1>Class X Maths Wonderland</h1>
-          <p>Animated Formulas • Theorems • Colorful Steps • MCQs • Maths Basics</p>
+          <h1>Class X Maths Studio</h1>
+          <p>Visual Formulas · Theorems &amp; Exam Marks · Step-by-Step Solutions · Basics Lab</p>
         </div>
       </div>
 
       <nav class="nav-pills" role="navigation">
-        <button class="nav-btn active" data-view="chapters">📚 All 14 Chapters</button>
-        <button class="nav-btn" data-view="tables">🔢 Tables 1–12</button>
-        <button class="nav-btn" data-view="basics">🧠 Maths Basics Lab</button>
-        <button class="nav-btn" data-view="quizhub">🎯 Mega MCQ Arena</button>
+        <button class="nav-btn active" data-view="chapters">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          14 Chapters
+        </button>
+        <button class="nav-btn" data-view="tables">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+          Tables 1–12
+        </button>
+        <button class="nav-btn" data-view="basics">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>
+          Maths Basics Lab
+        </button>
+        <button class="nav-btn" data-view="quizhub">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          MCQ Practice Arena
+        </button>
       </nav>
 
-      <div class="header-actions">
-        <div class="xp-badge" id="xpBadge">⭐ 0 XP</div>
-        <button class="btn-soft" id="themeToggle" title="Switch Light/Dark Theme">☀️ Light</button>
+      <div class="stats-bar">
+        <div class="stat-pill stat-streak" id="streakBadge">Streak: 0</div>
+        <div class="stat-pill stat-xp" id="xpBadge">0 XP</div>
       </div>
     </div>
 
-    <!-- PERSISTENT COLOR LEGEND FOR SIGNS & BRACKETS -->
+    <!-- PERSISTENT COLOR KEY FOR SIGNS & BRACKETS -->
     <div class="legend-bar">
       <div class="legend-inner">
-        <span class="legend-title">Color Key:</span>
+        <span class="legend-label">Sign &amp; Bracket Color Key</span>
         <span class="legend-chip"><span class="m-plus">+</span> Plus</span>
         <span class="legend-chip"><span class="m-minus">−</span> Minus</span>
         <span class="legend-chip"><span class="m-mul">×</span> Multiply</span>
         <span class="legend-chip"><span class="m-div">÷ /</span> Divide</span>
         <span class="legend-chip"><span class="m-eq">=</span> Equals</span>
-        <span class="legend-chip"><span class="m-round">( )</span> Round Brackets</span>
-        <span class="legend-chip"><span class="m-square">[ ]</span> Square Brackets</span>
-        <span class="legend-chip"><span class="m-curly">{ }</span> Curly Braces</span>
-        <span class="legend-chip"><span class="m-sym">√ π θ</span> Special</span>
+        <span class="legend-chip"><span class="m-round">( )</span> Round</span>
+        <span class="legend-chip"><span class="m-square">[ ]</span> Square</span>
+        <span class="legend-chip"><span class="m-curly">{ }</span> Curly</span>
+        <span class="legend-chip"><span class="m-sym">√ π θ</span> Symbols</span>
       </div>
     </div>
   </header>
 
-  <!-- MAIN CONTENT -->
+  <!-- MAIN WORKSPACE -->
   <main class="main-wrap">
 
     <!-- VIEW 1: ALL 14 CHAPTERS -->
@@ -71,13 +84,13 @@
       <div class="card" style="margin-bottom: 18px;">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
           <div>
-            <h2 style="margin:0 0 4px;">🔢 Multiplication Tables (1 to 12)</h2>
-            <p style="margin:0; font-size:13px; color:var(--muted);">Color-coded, super easy to memorize! Switch between All Cards, Interactive 12×12 Grid, or Speed Practice.</p>
+            <h2 style="margin:0 0 4px; font-size:22px; font-weight:800;">Multiplication Tables (1 to 12)</h2>
+            <p style="margin:0; font-size:13.5px; color:var(--ink-soft);">Every table color-coded for fast recall — study all 12 cards, explore the interactive grid, or test your speed.</p>
           </div>
           <div class="sub-tabs" style="margin:0;">
-            <button class="sub-tab active" data-tablemode="cards">🃏 All 12 Cards</button>
-            <button class="sub-tab" data-tablemode="matrix">🟩 12×12 Interactive Grid</button>
-            <button class="sub-tab" data-tablemode="practice">⚡ Quick Practice</button>
+            <button class="sub-tab active" data-tablemode="cards">All 12 Cards</button>
+            <button class="sub-tab" data-tablemode="matrix">12×12 Interactive Grid</button>
+            <button class="sub-tab" data-tablemode="practice">Speed Practice</button>
           </div>
         </div>
       </div>
@@ -87,38 +100,45 @@
     <!-- VIEW 3: MATHS BASICS LAB -->
     <section id="view-basics" class="view-section">
       <div class="card" style="margin-bottom: 18px;">
-        <h2 style="margin:0 0 4px;">🧠 Maths Basics Interactive Lab</h2>
-        <p style="margin:0 0 14px; font-size:13px; color:var(--muted);">Master the foundations with colorful, animated step-by-step walkthroughs!</p>
+        <h2 style="margin:0 0 4px; font-size:22px; font-weight:800;">Maths Basics Interactive Lab</h2>
+        <p style="margin:0 0 14px; font-size:13.5px; color:var(--ink-soft);">Step-by-step animated guides for multiplication, long division, HCF &amp; LCM, BODMAS, signs, and fractions.</p>
         <div class="sub-tabs" style="margin:0;" id="basicsTabs">
-          <button class="sub-tab active" data-basic="multiply">✖️ How to Multiply</button>
-          <button class="sub-tab" data-basic="divide">➗ How to Divide</button>
-          <button class="sub-tab" data-basic="hcflcm">🌳 How to Find HCF &amp; LCM</button>
-          <button class="sub-tab" data-basic="bodmas">🎨 BODMAS &amp; Sign Rules</button>
-          <button class="sub-tab" data-basic="fractions">🍕 Fractions Made Easy</button>
-          <button class="sub-tab" data-basic="cheat">⚡ Squares, Cubes &amp; Primes</button>
+          <button class="sub-tab active" data-basic="multiply">How to Multiply</button>
+          <button class="sub-tab" data-basic="divide">How to Divide</button>
+          <button class="sub-tab" data-basic="hcflcm">HCF &amp; LCM</button>
+          <button class="sub-tab" data-basic="bodmas">BODMAS &amp; Signs</button>
+          <button class="sub-tab" data-basic="fractions">Fractions</button>
+          <button class="sub-tab" data-basic="cheat">Squares, Cubes &amp; Primes</button>
         </div>
       </div>
       <div id="basicsContent"></div>
     </section>
 
-    <!-- VIEW 4: MEGA MCQ ARENA -->
+    <!-- VIEW 4: MCQ PRACTICE ARENA -->
     <section id="view-quizhub" class="view-section">
-      <div class="card" style="margin-bottom: 18px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
-        <div>
-          <h2 style="margin:0 0 4px;">🎯 Mega MCQ Practice Arena</h2>
-          <p style="margin:0; font-size:13px; color:var(--muted);">Test yourself across all 14 Class X chapters! Every answer includes colorful step-by-step solutions and +10 XP.</p>
+      <div class="card" style="margin-bottom: 18px;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px;">
+          <div>
+            <h2 style="margin:0 0 4px; font-size:22px; font-weight:800;">Class X MCQ Practice Arena</h2>
+            <p style="margin:0; font-size:13.5px; color:var(--ink-soft);">70+ board-style questions across all 14 chapters with instant colorful explanations and streak tracking.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <select id="quizChapterFilter" class="btn" style="padding:8px 12px;"></select>
+            <button class="btn btn-sky" id="shuffleQuizBtn">Shuffle Questions</button>
+          </div>
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-          <select id="quizChapterFilter" class="btn-soft" style="padding:9px 12px;"></select>
-          <button class="btn-primary" id="shuffleQuizBtn">🔀 Shuffle Questions</button>
+        <div class="progress-track">
+          <div class="progress-fill" id="quizProgressFill" style="width: 0%;"></div>
         </div>
+        <div id="quizProgressLabel" style="font-size:12px; font-weight:700; color:var(--ink-soft); margin-top:6px;">0 answered</div>
       </div>
       <div id="quizArenaContent"></div>
     </section>
 
   </main>
 
-  <script src="data/chapters.js"></script>
+  <script src="data/chapters_part1.js"></script>
+  <script src="data/chapters_part2.js"></script>
   <script src="data/basics.js"></script>
   <script src="app.js"></script>
 </body>
