@@ -11,6 +11,96 @@
   let arenaAnswered = 0;
   let arenaTotal = 0;
 
+  // ==================== MOBILE KEYBOARD STABILITY & VIEWPORT LOCK ====================
+  function isTextInput(el) {
+    if (!el) return false;
+    if (el.isContentEditable) return true;
+    const tag = el.tagName;
+    if (tag === 'TEXTAREA') return true;
+    if (tag !== 'INPUT') return false;
+    const type = (el.type || 'text').toLowerCase();
+    return !['button', 'submit', 'reset', 'checkbox', 'radio', 'range', 'color', 'file', 'image'].includes(type);
+  }
+
+  const isMobileOrCoarse = () =>
+    window.matchMedia('(max-width: 768px), (pointer: coarse)').matches;
+
+  let lastStableWidth = window.innerWidth;
+  let stableHeight = window.innerHeight;
+  let kbSavedScrollY = 0;
+  let kbUserScrolled = false;
+  let kbBlurTimer = null;
+  let kbFocusTimer = null;
+
+  function setStableVh(h) {
+    stableHeight = Math.max(1, h);
+    document.documentElement.style.setProperty('--stable-vh', `${(stableHeight * 0.01).toFixed(4)}px`);
+  }
+  setStableVh(window.innerHeight);
+
+  function instantScrollTo(y) {
+    const htmlEl = document.documentElement;
+    const prev = htmlEl.style.scrollBehavior;
+    htmlEl.style.scrollBehavior = 'auto';
+    window.scrollTo(0, Math.max(0, y));
+    requestAnimationFrame(() => {
+      htmlEl.style.scrollBehavior = prev;
+    });
+  }
+
+  window.addEventListener('touchmove', () => {
+    if (isTextInput(document.activeElement)) {
+      kbUserScrolled = true;
+    }
+  }, { passive: true });
+
+  document.addEventListener('focusin', (e) => {
+    if (!isTextInput(e.target)) return;
+    clearTimeout(kbBlurTimer);
+    clearTimeout(kbFocusTimer);
+    kbSavedScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+    kbUserScrolled = false;
+    if (isMobileOrCoarse()) {
+      document.body.classList.add('kb-open');
+      const target = e.target;
+      kbFocusTimer = setTimeout(() => {
+        if (document.activeElement !== target || kbUserScrolled) return;
+        const vv = window.visualViewport;
+        const viewH = vv ? vv.height : window.innerHeight;
+        const rect = target.getBoundingClientRect();
+        const headerEl = document.getElementById('topHeader');
+        const headerH = headerEl ? headerEl.getBoundingClientRect().height : 56;
+        const delta = (window.scrollY || 0) - kbSavedScrollY;
+        const origTop = rect.top + delta;
+        const origBottom = rect.bottom + delta;
+        if (Math.abs(delta) > 4 && origTop >= headerH + 6 && origBottom <= viewH - 12) {
+          instantScrollTo(kbSavedScrollY);
+        }
+      }, 180);
+    }
+  });
+
+  document.addEventListener('focusout', (e) => {
+    if (!isTextInput(e.target)) return;
+    clearTimeout(kbFocusTimer);
+    clearTimeout(kbBlurTimer);
+    kbBlurTimer = setTimeout(() => {
+      if (isTextInput(document.activeElement)) return;
+      document.body.classList.remove('kb-open');
+      if (!isMobileOrCoarse()) return;
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - stableHeight);
+      const currentY = window.scrollY || document.documentElement.scrollTop || 0;
+      if (!kbUserScrolled) {
+        const targetY = Math.min(kbSavedScrollY, maxScroll);
+        if (Math.abs(currentY - targetY) > 2) {
+          instantScrollTo(targetY);
+        }
+      } else if (currentY > maxScroll) {
+        instantScrollTo(maxScroll);
+      }
+    }, 140);
+  });
+
   // ==================== 5-THEME SWITCHER ====================
   const themeSelect = document.getElementById('themeSelect');
   const savedTheme = (function () {
@@ -123,9 +213,30 @@
 
   function resizeCanvas() {
     confettiCanvas.width = window.innerWidth;
-    confettiCanvas.height = window.innerHeight;
+    confettiCanvas.height = stableHeight;
   }
-  window.addEventListener('resize', resizeCanvas);
+  window.addEventListener('resize', () => {
+    const w = window.innerWidth;
+    const widthChanged = Math.abs(w - lastStableWidth) >= 2;
+    if (isTextInput(document.activeElement) && !widthChanged) {
+      return;
+    }
+    if (widthChanged) {
+      lastStableWidth = w;
+      setStableVh(window.innerHeight);
+    } else if (!isMobileOrCoarse() && !isTextInput(document.activeElement)) {
+      setStableVh(window.innerHeight);
+    }
+    resizeCanvas();
+  });
+  window.addEventListener('orientationchange', () => {
+    setTimeout(() => {
+      if (isTextInput(document.activeElement)) return;
+      lastStableWidth = window.innerWidth;
+      setStableVh(window.innerHeight);
+      resizeCanvas();
+    }, 260);
+  });
   resizeCanvas();
 
   function launchConfetti() {
@@ -218,7 +329,7 @@
 
   function updateScrollEffects() {
     const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
-    const docHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const docHeight = Math.max(1, document.documentElement.scrollHeight - stableHeight);
     const ratio = Math.min(1, Math.max(0, scrollTop / docHeight));
 
     if (scrollBarEl) scrollBarEl.style.width = `${(ratio * 100).toFixed(2)}%`;
@@ -271,6 +382,9 @@
 
   // ==================== NAVIGATION (DESKTOP + MOBILE BOTTOM BAR) ====================
   function switchView(view) {
+    if (isTextInput(document.activeElement)) {
+      document.activeElement.blur();
+    }
     document.querySelectorAll('.nav-btn, .mob-nav-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.view === view);
     });
@@ -1142,7 +1256,7 @@
                 <span>Table of ${t}</span>
                 <span>×${t}</span>
               </div>
-              <div class="table-rows" style="display:grid; grid-template-columns:1fr 1fr; gap:4px 12px;">${rows}</div>
+              <div class="table-rows table-rows-2col">${rows}</div>
             </div>
           </div>
         `;
@@ -1231,7 +1345,7 @@
     host.innerHTML = `
       <div class="card" style="max-width:520px; margin:0 auto; text-align:center;">
         <span class="tag-pill">${label}</span>
-        <div style="font-size:34px; font-weight:800; margin:18px 0; overflow-x:auto;">${colorizeMath(`${a} × ${b} = ?`, false)}</div>
+        <div style="font-size:clamp(24px, 7.5vw, 34px); font-weight:800; margin:18px 0; overflow-x:auto;">${colorizeMath(`${a} × ${b} = ?`, false)}</div>
         <div class="mcq-options">
           ${opts.map(v => `<button class="mcq-opt tbl-opt" data-val="${v}" style="text-align:center; font-size:18px;">${v}</button>`).join('')}
         </div>
@@ -1279,6 +1393,7 @@
     const inp = document.getElementById('customTableNum');
     const val = Math.max(1, Math.min(100, Math.floor(Number(inp.value) || 17)));
     inp.value = val;
+    if (document.activeElement === inp) inp.blur();
     singleTable = val;
     syncRangeButtons();
     renderTablesView();
@@ -1306,9 +1421,9 @@
         <div class="card">
           <h3 style="margin-top:0; font-weight:800;">How to Add Any Two Numbers (Notebook Drawing + Carry-Overs)</h3>
           <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:14px;">
-            <input id="addA" type="number" class="num-input" value="478" min="0" max="99999" />
+            <input id="addA" type="number" inputmode="numeric" enterkeyhint="go" class="num-input" value="478" min="0" max="99999" />
             <span class="m-plus" style="font-size:22px;">+</span>
-            <input id="addB" type="number" class="num-input" value="365" min="0" max="99999" />
+            <input id="addB" type="number" inputmode="numeric" enterkeyhint="go" class="num-input" value="365" min="0" max="99999" />
             <button class="btn btn-green" id="runAddBtn">Draw Steps</button>
             <button class="btn add-ex" data-a="89" data-b="57">89 + 57</button>
             <button class="btn add-ex" data-a="1456" data-b="789">1456 + 789</button>
@@ -1327,7 +1442,15 @@
         `;
         document.getElementById('addStepsHost').innerHTML = res.steps.map((s, i) => renderColoredStep(s, i)).join('');
       };
-      document.getElementById('runAddBtn').addEventListener('click', run);
+      document.getElementById('runAddBtn').addEventListener('click', () => {
+        if (isTextInput(document.activeElement)) document.activeElement.blur();
+        run();
+      });
+      ['addA', 'addB'].forEach(id => {
+        document.getElementById(id).addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.target.blur(); run(); }
+        });
+      });
       host.querySelectorAll('.add-ex').forEach(b => b.addEventListener('click', () => {
         document.getElementById('addA').value = b.dataset.a;
         document.getElementById('addB').value = b.dataset.b;
@@ -1339,9 +1462,9 @@
         <div class="card">
           <h3 style="margin-top:0; font-weight:800;">How to Multiply Any Two Numbers (Notebook Drawing + Partial Products)</h3>
           <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:14px;">
-            <input id="mulA" type="number" class="num-input" value="24" min="1" max="9999" />
+            <input id="mulA" type="number" inputmode="numeric" enterkeyhint="go" class="num-input" value="24" min="1" max="9999" />
             <span class="m-mul" style="font-size:22px;">×</span>
-            <input id="mulB" type="number" class="num-input" value="13" min="1" max="999" />
+            <input id="mulB" type="number" inputmode="numeric" enterkeyhint="go" class="num-input" value="13" min="1" max="999" />
             <button class="btn btn-green" id="runMulBtn">Draw Steps</button>
             <button class="btn mul-ex" data-a="125" data-b="6">125 × 6</button>
             <button class="btn mul-ex" data-a="47" data-b="28">47 × 28</button>
@@ -1361,7 +1484,15 @@
         `;
         document.getElementById('mulStepsHost').innerHTML = res.steps.map((s, i) => renderColoredStep(s, i)).join('');
       };
-      document.getElementById('runMulBtn').addEventListener('click', run);
+      document.getElementById('runMulBtn').addEventListener('click', () => {
+        if (isTextInput(document.activeElement)) document.activeElement.blur();
+        run();
+      });
+      ['mulA', 'mulB'].forEach(id => {
+        document.getElementById(id).addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.target.blur(); run(); }
+        });
+      });
       host.querySelectorAll('.mul-ex').forEach(b => b.addEventListener('click', () => {
         document.getElementById('mulA').value = b.dataset.a;
         document.getElementById('mulB').value = b.dataset.b;
@@ -1373,9 +1504,9 @@
         <div class="card">
           <h3 style="margin-top:0; font-weight:800;">How to Divide Step-by-Step (Long Division Bracket Drawing · DMSB)</h3>
           <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:14px;">
-            <input id="divA" type="number" class="num-input" value="156" min="1" max="99999" />
+            <input id="divA" type="number" inputmode="numeric" enterkeyhint="go" class="num-input" value="156" min="1" max="99999" />
             <span class="m-div" style="font-size:22px;">÷</span>
-            <input id="divB" type="number" class="num-input" value="12" min="1" max="999" />
+            <input id="divB" type="number" inputmode="numeric" enterkeyhint="go" class="num-input" value="12" min="1" max="999" />
             <button class="btn btn-sky" id="runDivBtn">Draw Long Division</button>
             <button class="btn div-ex" data-a="325" data-b="5">325 ÷ 5</button>
             <button class="btn div-ex" data-a="437" data-b="15">437 ÷ 15</button>
@@ -1395,7 +1526,15 @@
         `;
         document.getElementById('divStepsHost').innerHTML = res.steps.map((s, i) => renderColoredStep(s, i)).join('');
       };
-      document.getElementById('runDivBtn').addEventListener('click', run);
+      document.getElementById('runDivBtn').addEventListener('click', () => {
+        if (isTextInput(document.activeElement)) document.activeElement.blur();
+        run();
+      });
+      ['divA', 'divB'].forEach(id => {
+        document.getElementById(id).addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.target.blur(); run(); }
+        });
+      });
       host.querySelectorAll('.div-ex').forEach(b => b.addEventListener('click', () => {
         document.getElementById('divA').value = b.dataset.a;
         document.getElementById('divB').value = b.dataset.b;
@@ -1407,9 +1546,9 @@
         <div class="card">
           <h3 style="margin-top:0; font-weight:800;">How to Find HCF &amp; LCM Easily (Prime Division Ladders + Venn Diagram)</h3>
           <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:14px;">
-            <input id="hlA" type="number" class="num-input" value="24" min="2" max="9999" />
+            <input id="hlA" type="number" inputmode="numeric" enterkeyhint="go" class="num-input" value="24" min="2" max="9999" />
             <span style="font-weight:800; color:var(--ink-soft);">and</span>
-            <input id="hlB" type="number" class="num-input" value="36" min="2" max="9999" />
+            <input id="hlB" type="number" inputmode="numeric" enterkeyhint="go" class="num-input" value="36" min="2" max="9999" />
             <button class="btn btn-amber" id="runHlBtn">Draw Ladders &amp; Venn</button>
             <button class="btn hl-ex" data-a="12" data-b="18">12 &amp; 18</button>
             <button class="btn hl-ex" data-a="96" data-b="404">96 &amp; 404</button>
@@ -1429,7 +1568,15 @@
         `;
         document.getElementById('hlStepsHost').innerHTML = res.steps.map((s, i) => renderColoredStep(s, i)).join('');
       };
-      document.getElementById('runHlBtn').addEventListener('click', run);
+      document.getElementById('runHlBtn').addEventListener('click', () => {
+        if (isTextInput(document.activeElement)) document.activeElement.blur();
+        run();
+      });
+      ['hlA', 'hlB'].forEach(id => {
+        document.getElementById(id).addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.target.blur(); run(); }
+        });
+      });
       host.querySelectorAll('.hl-ex').forEach(b => b.addEventListener('click', () => {
         document.getElementById('hlA').value = b.dataset.a;
         document.getElementById('hlB').value = b.dataset.b;
@@ -1494,11 +1641,11 @@
         <div class="grid-2" style="margin-bottom:16px;">
           <div class="card">
             <h3 style="margin-top:0; font-weight:800;">Squares (1 to 20)</h3>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px 12px;">${sqRows}</div>
+            <div class="cheat-two-col">${sqRows}</div>
           </div>
           <div class="card">
             <h3 style="margin-top:0; font-weight:800;">Cubes (1 to 15)</h3>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px 12px;">${cbRows}</div>
+            <div class="cheat-two-col">${cbRows}</div>
           </div>
         </div>
         <div class="card">
