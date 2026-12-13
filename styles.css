@@ -213,7 +213,7 @@ html {
   scrollbar-color: var(--sky) var(--scroll-track);
   scrollbar-width: thin;
   overscroll-behavior-y: none;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* ==================== ANIMATED CUSTOM SCROLLBARS ==================== */
@@ -252,8 +252,7 @@ body {
   min-height: 100vh;
   min-height: 100svh;
   min-height: calc(var(--stable-vh, 1vh) * 100);
-  overscroll-behavior-y: none;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.28s ease, color 0.28s ease;
 }
@@ -1628,4 +1627,15 @@ body.is-scrolling .scroll-progress-bar {
   html { scroll-behavior: auto; }
   .scroll-progress-bar { animation: none; }
   .reveal-card { opacity: 1; transform: none; transition: none; }
+}
+
+/* Mobile scroll fix: keep root viewport as sole vertical scroll container */
+html {
+  overflow-x: clip;
+  overscroll-behavior-y: none;
+}
+body {
+  overflow-x: clip;
+  overflow-y: visible;
+  overscroll-behavior-y: auto;
 }
